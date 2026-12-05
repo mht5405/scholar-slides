@@ -24,11 +24,16 @@
 
 ## 二、零基础小白极简安装（三种方式任选）
 
-### 方式 1：最省事——直接把本仓库链接丢给你的 AI Agent 自己装（强烈推荐）
+### 方式 1：最省事——直接把安装提示词丢给你的 AI Agent 自己装（强烈推荐）
 
-不会敲命令行、不想看环境配置步骤的用户，只需打开任意支持 Skills 的 AI Agent 客户端，把下面这段话连同本仓库 GitHub 链接发给它即可：
+不会敲命令行、不想看环境配置步骤的用户，只需打开任意支持 Skills 的 AI Agent 客户端，根据你当前的网络环境**二选一**复制下面这段话发给它即可：
 
-> **复制发送给 AI Agent：**
+**国内直连版（Gitee 码云镜像，无需翻墙，自动走清华 PyPI 源）：**
+
+> 请帮我下载并安装这个码云仓库里的科研 PPT 技能包：`https://gitee.com/mht5405/scholar-slides`。请执行其中的 `install.py --cn` 完成环境配置（使用国内镜像安装依赖）、将 `research-ppt-skills` 安装到当前客户端的技能目录，并运行 `ppt.py doctor` 验证是否全部就绪。
+
+**海外 / 代理环境版（GitHub 主仓库）：**
+
 > 请帮我下载并安装这个 GitHub 仓库里的科研 PPT 技能包：`https://github.com/mht5405/scholar-slides`。请执行其中的 `install.py` 完成环境配置、将 `research-ppt-skills` 安装到当前客户端的技能目录，并运行 `ppt.py doctor` 验证是否全部就绪。
 
 ### 方式 2：一键安装脚本 / 导出 `.zip` 压缩包上传
@@ -37,7 +42,8 @@
 
 ```bash
 # 1) 自动建 .venv、装依赖、自动探测安装到本机常用 Agent 技能目录，并跑通 doctor 自检：
-python install.py
+python install.py            # 海外/代理环境
+python install.py --cn       # 国内直连环境（使用清华 PyPI 镜像）
 
 # 2) 如果你用的是 Workbuddy / DeepSeekHarness 或自定义技能目录，手动指定目标路径：
 python install.py --target "/你的/Agent客户端/skills目录"

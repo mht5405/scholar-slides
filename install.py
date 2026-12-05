@@ -26,8 +26,22 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent
 SKILL_SRC = REPO_ROOT / 'research-ppt-skills'
 REQ_FILE = REPO_ROOT / 'requirements.txt'
+CN_PYPI_MIRROR = 'https://pypi.tuna.tsinghua.edu.cn/simple'
 IGNORE_NAMES = {'__pycache__', '.DS_Store', '.pytest_cache'}
 IGNORE_SUFFIXES = {'.pyc', '.pyo'}
+
+
+def _pip_install(py: Path, pip_args: list[str], *, use_cn: bool = False) -> None:
+    """运行 pip install；启用国内源或默认源失败时自动回退至清华镜像。"""
+    base_cmd = [str(py), '-m', 'pip', 'install']
+    if use_cn:
+        subprocess.check_call(base_cmd + ['-i', CN_PYPI_MIRROR] + pip_args)
+        return
+    try:
+        subprocess.check_call(base_cmd + ['--default-timeout=15'] + pip_args)
+    except subprocess.CalledProcessError:
+        print(f'[install] 默认 PyPI 源安装失败，自动切换清华镜像重试 ({CN_PYPI_MIRROR})...')
+        subprocess.check_call(base_cmd + ['-i', CN_PYPI_MIRROR] + pip_args)
 
 
 def _venv_python(venv_dir: Path) -> Path:
@@ -36,7 +50,9 @@ def _venv_python(venv_dir: Path) -> Path:
     return venv_dir / 'bin' / 'python'
 
 
-def _ensure_venv_and_deps(venv_dir: Path, *, use_venv: bool, with_jieba: bool, skip_deps: bool) -> Path:
+def _ensure_venv_and_deps(
+    venv_dir: Path, *, use_venv: bool, with_jieba: bool, skip_deps: bool, use_cn: bool
+) -> Path:
     py = Path(sys.executable)
     if use_venv:
         vpy = _venv_python(venv_dir)
@@ -47,9 +63,9 @@ def _ensure_venv_and_deps(venv_dir: Path, *, use_venv: bool, with_jieba: bool, s
 
     if not skip_deps and REQ_FILE.exists():
         print(f'[install] 安装依赖 ({REQ_FILE.name})...')
-        subprocess.check_call([str(py), '-m', 'pip', 'install', '-r', str(REQ_FILE)])
+        _pip_install(py, ['-r', str(REQ_FILE)], use_cn=use_cn)
         if with_jieba:
-            subprocess.check_call([str(py), '-m', 'pip', 'install', 'jieba'])
+            _pip_install(py, ['jieba'], use_cn=use_cn)
     return py
 
 
@@ -111,6 +127,7 @@ def main() -> int:
     ap.add_argument('--no-venv', action='store_true', help='直接安装到当前 Python 环境而不创建 .venv')
     ap.add_argument('--skip-deps', action='store_true', help='仅拷贝技能文件，跳过 pip 依赖安装')
     ap.add_argument('--with-jieba', action='store_true', help='额外安装可选依赖 jieba 提升断词审计精度')
+    ap.add_argument('--cn', action='store_true', help='直接使用国内清华 PyPI 镜像安装依赖（国内无代理环境推荐）')
     ap.add_argument('--pack-zip', nargs='?', const=str(REPO_ROOT / 'dist' / 'research-ppt-skills.zip'),
                     default=None, help='打包可直接上传至桌面端/网页端 Agent 的便携 .zip 技能包')
     args = ap.parse_args()
@@ -124,7 +141,7 @@ def main() -> int:
             return 0
 
     py = _ensure_venv_and_deps(
-        args.venv, use_venv=not args.no_venv, with_jieba=args.with_jieba, skip_deps=args.skip_deps
+        args.venv, use_venv=not args.no_venv, with_jieba=args.with_jieba, skip_deps=args.skip_deps, use_cn=args.cn
     )
 
     targets = [t.expanduser().resolve() for t in args.target] if args.target else _detect_agent_skill_roots()
