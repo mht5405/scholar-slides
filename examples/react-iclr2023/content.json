@@ -3,6 +3,7 @@
   "meta": {
     "theme": "blue",
     "scenario": "paper-reading",
+    "brand": "xmu",
     "author": "文献精读汇报",
     "institution": "ICLR 2023 · Princeton & Google Brain",
     "date": "2026-12",
