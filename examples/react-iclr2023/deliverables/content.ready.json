@@ -8,11 +8,11 @@
   "date": "2026-12",
   "paper_cover": {
    "image": "assets/paper_p1.png",
-   "title": "ReAct：大语言模型中推理与行动的协同范式",
-   "subtitle": "ReAct: Synergizing Reasoning & Acting (ICLR 2023)",
-   "meta": "Shunyu Yao 等 · Princeton University & Google Brain · ICLR 2023",
-   "tagline": "文献精读组会汇报 · arXiv:2210.03629v3",
-   "panel_title": "ICLR 2023 · 文献精读"
+   "title": "ReAct：推理与行动的协同范式",
+   "subtitle": "Synergizing Reasoning and Acting",
+   "meta": "Shunyu Yao 等 · Princeton & Google Brain · ICLR 2023",
+   "tagline": "ICLR 2023\n研究问题\n方法与实验\n局限与启发",
+   "panel_title": "文献精读"
   },
   "nav_chapters": [
    "研究动机",
@@ -547,8 +547,8 @@
        "type": "label_cards",
        "items": [
         {
-         "label": "ALFWorld",
-         "text": "ReAct 达 71%，超越 Act（45%）与 BUTLER（37%）",
+         "label": "家居决策",
+         "text": "ALFWorld 达 71%，超越 Act（45%）与 BUTLER（37%）",
          "highlights": [
           "71%"
          ]
@@ -558,8 +558,8 @@
          "text": "仅复述环境跌至 53%，证明高层常识规划不可替代"
         },
         {
-         "label": "WebShop",
-         "text": "成功率 40.0%（+10%）；GPT-3 在 ALFWorld 达 78.4%"
+         "label": "网页购物",
+         "text": "WebShop 达 40.0%（+10%）；GPT-3 在 ALFWorld 达 78.4%"
         }
        ]
       }
