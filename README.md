@@ -111,12 +111,28 @@ research-ppt-skills/
 │   └── assets/                      # 16 种页型骨架、示例 JSON 与图标素材
 ├── examples/react-iclr2023/         # 公开论文 (ReAct, ICLR 2023) 完整汇报示范案例与交付成品
 ├── tests/smoke_test.py              # 端到端回归测试套件
-├── docs/images/                     # 概览效果图
+├── docs/images/                     # 概览效果图与三类完整示范全稿缩略图
 ├── requirements.txt                 # 核心 Python 依赖清单
 └── CHANGELOG.md                     # 更新日志
 ```
 
+### 示范案例与渲染效果全景（3 套完整示范稿）
+
+#### 1. 核心单页精粹拼图（封面 · 大图解读 · 定量对比表 · 决策基准）
+
 ![Research PPT Skills 场景概览](docs/images/research-scenes-overview.jpg)
+
+#### 2. 文献精读组会汇报全稿（《ReAct》ICLR 2023 · 14 页 · 含机构校徽）
+
+![ReAct 文献精读全稿缩略图](docs/images/demo-react-deck.png)
+
+#### 3. 硕博开题与学位答辩全稿（园区综合能源系统 · 28 页 · 22 种信息图版式）
+
+![开题答辩 28 页全稿缩略图](docs/images/demo-info-deck.png)
+
+#### 4. 多场景科研与管理汇报全稿（组会进展 / 竞选 / 活动策划复盘 · 19 页）
+
+![多场景汇报 19 页全稿缩略图](docs/images/demo-scenes-deck.png)
 
 ---
 
