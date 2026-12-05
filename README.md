@@ -109,30 +109,28 @@ research-ppt-skills/
 │   ├── references/                  # 写作、视觉、多图拆分、母版套改与排坑细则
 │   ├── scripts/                     # ppt.py CLI + 抽图/拆图/取色/编译/上下标/套模板/审计/导词
 │   └── assets/                      # 16 种页型骨架、示例 JSON 与图标素材
-├── examples/react-iclr2023/         # 公开论文 (ReAct, ICLR 2023) 完整汇报示范案例与交付成品
+├── examples/
+│   ├── react-iclr2023/              # 公开论文 (ReAct, ICLR 2023) 文献精读示范案例与交付成品
+│   └── nanchang-urbanization-flood/ # 公开学位论文 (南昌市城市化与暴雨洪涝风险) 答辩示范全稿
 ├── tests/smoke_test.py              # 端到端回归测试套件
-├── docs/images/                     # 概览效果图与三类完整示范全稿缩略图
+├── docs/images/                     # 概览效果图与两类完整示范全稿缩略图
 ├── requirements.txt                 # 核心 Python 依赖清单
 └── CHANGELOG.md                     # 更新日志
 ```
 
-### 示范案例与渲染效果全景（3 套完整示范稿）
+### 示范案例与渲染效果全景
 
-#### 1. 核心单页精粹拼图（封面 · 大图解读 · 定量对比表 · 决策基准）
+#### 1. 核心单页精粹拼图（论文封面 · 学位答辩封面 · 大图解读 · 定量对比表）
 
 ![Research PPT Skills 场景概览](docs/images/research-scenes-overview.jpg)
 
-#### 2. 文献精读组会汇报全稿（《ReAct》ICLR 2023 · 14 页 · 含机构校徽）
+#### 2. 文献精读组会汇报全稿（《ReAct》ICLR 2023 · 14 页 · 含浙江大学校徽）
 
 ![ReAct 文献精读全稿缩略图](docs/images/demo-react-deck.png)
 
-#### 3. 硕博开题与学位答辩全稿（园区综合能源系统 · 28 页 · 22 种信息图版式）
+#### 3. 硕士学位论文答辩全稿（《南昌市城市化进程及其对暴雨洪涝风险的影响研究》· 16 页 · 含浙江大学校徽）
 
-![开题答辩 28 页全稿缩略图](docs/images/demo-info-deck.png)
-
-#### 4. 多场景科研与管理汇报全稿（组会进展 / 竞选 / 活动策划复盘 · 19 页）
-
-![多场景汇报 19 页全稿缩略图](docs/images/demo-scenes-deck.png)
+![南昌市城市化与暴雨洪涝风险学位答辩全稿缩略图](docs/images/demo-nanchang-defense.png)
 
 ---
 
