@@ -1,6 +1,6 @@
 <div align="center">
 
-# Research PPT Skills · 科研与答辩原生 PPT 技能包
+# Scholar Slides · 科研与答辩原生 PPT 技能包
 
 **面向研究生与科研人员的全流程 PPT Agent 技能：丢入论文 PDF、开题/中期报告、项目申报书或参考模板，一次交付原生可编辑 `PPTX` + 同源排版 `PDF` + 逐页计时 `Word 讲稿`。**
 
@@ -29,7 +29,7 @@
 不会敲命令行、不想看环境配置步骤的用户，只需打开任意支持 Skills 的 AI Agent 客户端，把下面这段话连同本仓库 GitHub 链接发给它即可：
 
 > **复制发送给 AI Agent：**
-> 请帮我下载并安装这个 GitHub 仓库里的科研 PPT 技能包：`https://github.com/mht5405/research-ppt-skills`。请执行其中的 `install.py` 完成环境配置、将 `research-ppt-skills` 安装到当前客户端的技能目录，并运行 `ppt.py doctor` 验证是否全部就绪。
+> 请帮我下载并安装这个 GitHub 仓库里的科研 PPT 技能包：`https://github.com/mht5405/scholar-slides`。请执行其中的 `install.py` 完成环境配置、将 `research-ppt-skills` 安装到当前客户端的技能目录，并运行 `ppt.py doctor` 验证是否全部就绪。
 
 ### 方式 2：一键安装脚本 / 导出 `.zip` 压缩包上传
 
@@ -100,7 +100,7 @@ $PY $S/scripts/ppt.py deliver examples/react-iclr2023/content.json --outdir out/
 ## 五、项目结构与示范案例
 
 ```text
-research-ppt-skills/
+scholar-slides/
 ├── install.py                       # 跨平台一键安装、依赖配置、doctor 自检与 .zip 打包工具
 ├── research-ppt-skills/             # 遵守 SKILL.md 规范的独立技能包（可直接整体拷入各 Agent）
 │   ├── SKILL.md                     # Agent 操作规范、场景路由与跨平台/降级规则
@@ -122,7 +122,7 @@ research-ppt-skills/
 
 #### 1. 核心单页精粹拼图（论文封面 · 学位答辩封面 · 大图解读 · 定量对比表）
 
-![Research PPT Skills 场景概览](docs/images/research-scenes-overview.jpg)
+![Scholar Slides 场景概览](docs/images/research-scenes-overview.jpg)
 
 #### 2. 文献精读组会汇报全稿（《ReAct》ICLR 2023 · 14 页 · 含浙江大学校徽）
 
