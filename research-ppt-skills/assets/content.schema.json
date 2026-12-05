@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bluewhite-ppt-skills.local/schemas/content.schema.json",
+  "title": "Research PPT Content IR Schema",
+  "type": "object",
+  "required": ["title", "slides"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "scenario": {
+          "type": "string",
+          "enum": ["lab-meeting", "paper-reading", "thesis-defense", "competition-pitch", "academic-talk"]
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["blue", "classic_blue", "purple", "jnu", "bank", "academic", "green", "inkgreen", "warm"]
+        },
+        "custom_theme_file": { "type": "string" },
+        "style_notes": { "type": "string" },
+        "font_tier": { "type": ["string", "integer"], "enum": ["18", "20", "21", "22", "legacy", 18, 20, 21, 22] },
+        "header_logo": { "type": "string" },
+        "logo": { "type": "string" },
+        "institution": { "type": "string" },
+        "info_footer": { "type": "boolean" },
+        "footer_text": { "type": "string" },
+        "confidential": { "type": "boolean" },
+        "paper_cover": {
+          "type": "object",
+          "properties": {
+            "pdf": { "type": "string" },
+            "image": { "type": "string" },
+            "title": { "type": "string" },
+            "subtitle": { "type": "string" },
+            "meta": { "type": "string" },
+            "tagline": { "type": "string" },
+            "date": { "type": "string" },
+            "panel_title": { "type": "string" }
+          }
+        }
+      }
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "enum": ["cover", "agenda", "end", "content"] },
+          "page_type": { "type": "string" },
+          "section": { "type": "string" },
+          "title": { "type": "string" },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "info_full", "info_focus", "info_hero", "info_hero_left", "info_side3",
+              "info_big", "info_big_left", "info_split", "info_three", "info_four",
+              "info_quad", "info_rows3", "info_split_strip", "info_three_strip",
+              "info_mosaic", "info_top_two", "info_two_top", "info_stack",
+              "info_compare", "info_hub", "info_grid", "info_table_fig",
+              "background", "review_table", "framework5", "three_columns",
+              "two_columns", "results_side", "results_bottom", "case_setup",
+              "full", "figure_side", "video_side", "figure_right"
+            ]
+          },
+          "lead": { "type": ["string", "object"] },
+          "sublead": { "type": ["string", "object"] },
+          "band": { "type": ["string", "object"] },
+          "process": { "type": ["array", "object"] },
+          "summary": { "type": ["string", "object"] },
+          "regions": { "type": "object" },
+          "notes": { "type": "string" },
+          "custom_drawn": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

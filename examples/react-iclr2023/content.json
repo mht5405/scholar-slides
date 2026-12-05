@@ -1,0 +1,824 @@
+{
+  "title": "ReAct：大语言模型中推理与行动的协同范式",
+  "meta": {
+    "theme": "blue",
+    "scenario": "paper-reading",
+    "author": "文献精读汇报",
+    "institution": "ICLR 2023 · Princeton & Google Brain",
+    "date": "2026-12",
+    "paper_cover": {
+      "image": "assets/paper_p1.png",
+      "title": "ReAct：大语言模型中推理与行动的协同范式",
+      "subtitle": "ReAct: Synergizing Reasoning & Acting (ICLR 2023)",
+      "meta": "Shunyu Yao 等 · Princeton University & Google Brain · ICLR 2023",
+      "tagline": "文献精读组会汇报 · arXiv:2210.03629v3",
+      "panel_title": "ICLR 2023 · 文献精读"
+    },
+    "nav_chapters": [
+      "研究动机",
+      "核心机制",
+      "知识推理",
+      "交互决策",
+      "结论启发"
+    ]
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "title": "ReAct：大语言模型中推理与行动的协同范式",
+      "subtitle": "ReAct: Synergizing Reasoning and Acting in Language Models (ICLR 2023)",
+      "presenter": "Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, Yuan Cao",
+      "affiliation": "Princeton University & Google Research, Brain team · arXiv:2210.03629v3",
+      "notes": "各位老师和同学好，今天汇报的论文是发表于 ICLR 2023 的《ReAct: Synergizing Reasoning and Acting in Language Models》，作者来自普林斯顿大学与 Google Brain 团队。这篇工作首次在冻结大语言模型中将语言推理轨迹（Thought）与外部环境动作（Action）以交错方式协同起来，既解决了思维链（CoT）静态推理易产生事实幻觉的问题，又克服了纯动作代理缺乏高层规划与状态追踪的缺陷，成为后续智能体（Agent）范式的重要基石。"
+    },
+    {
+      "type": "agenda",
+      "style": "capsules",
+      "items": [
+        {
+          "title": "研究动机与概况",
+          "en": "Background & Motivation"
+        },
+        {
+          "title": "核心协同机制",
+          "en": "Reasoning + Acting"
+        },
+        {
+          "title": "知识推理实验",
+          "en": "HotpotQA & FEVER"
+        },
+        {
+          "title": "交互决策纠偏",
+          "en": "ALFWorld & WebShop"
+        },
+        {
+          "title": "结论与方法启发",
+          "en": "Conclusions & Takeaways"
+        }
+      ],
+      "notes": "本次汇报按五个部分展开：首先介绍论文元信息与研究痛点，说明为何推理与行动需要协同；第二部分拆解 ReAct 的扩展动作空间与四类提示范式；第三部分汇报 HotpotQA 与 FEVER 上的定量实验、采样效率及微调缩放规律；第四部分展示 ALFWorld 与 WebShop 长周期决策及人机协同 Thought 纠偏；最后总结核心结论、未闭合局限及对我们课题的方法论启发。"
+    },
+    {
+      "layout": "info_split_strip",
+      "title": "1.1 论文概况与研究动机",
+      "lead": {
+        "tag": "核心痛点",
+        "text": "现有大模型将内部推理与外部行动割裂，难以兼顾事实性与规划能力",
+        "highlights": [
+          "事实性与规划能力"
+        ]
+      },
+      "regions": {
+        "left": {
+          "band": "论文元信息与问题本质",
+          "items": [
+            {
+              "type": "label_cards",
+              "items": [
+                {
+                  "label": "CoT",
+                  "text": "静态黑盒推理，脱离外部反馈，易生幻觉",
+                  "highlights": [
+                    "幻觉"
+                  ]
+                },
+                {
+                  "label": "Act",
+                  "text": "缺目标分解与工作记忆，长程交互易空转"
+                },
+                {
+                  "label": "ReAct",
+                  "text": "扩展 Â = A ∪ L，交错生成 Thought 与 Action",
+                  "highlights": [
+                    "Â = A ∪ L"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "right": {
+          "band": "ReAct 协同架构示意",
+          "items": [
+            {
+              "type": "figure",
+              "file": "figures/fig_paradigm_loop.png",
+              "caption": "根据论文第 2 节整理的 ReAct 推理—行动协同框架",
+              "weight": 1.6
+            }
+          ]
+        }
+      },
+      "summary": {
+        "text": "结论：人类智能无缝结合内心独白与物理行动，ReAct 将其引入大模型。",
+        "highlights": [
+          "内心独白与物理行动"
+        ]
+      },
+      "notes": "从认知科学出发，人类在做复杂任务时总是在内心语言推理和外部动作之间切换。反观此前的 LLM 工作，思维链（CoT）只依赖模型内部参数记忆进行静态推导，无法向外界查询最新或冷门事实；而 SayCan、WebGPT 等动作生成模型只预测动作，没有语言层面的高层子目标规划。ReAct 的核心公式非常简洁：把传统动作空间 A 扩充为 Â = A ∪ L，其中 L 是自然语言空间。语言动作（即 Thought）不改变外部环境，但能提炼观察、追踪子目标并更新上下文 c_{t+1} = (c_t, â_t)，从而支撑下一步决策。"
+    },
+    {
+      "layout": "info_four",
+      "title": "1.2 四类提示范式对照",
+      "band": "推理与行动交替协同，方能兼顾事实性与规划能力",
+      "regions": {
+        "a": {
+          "band": "Standard | 直接作答",
+          "items": [
+            {
+              "type": "pill",
+              "text": "仅输入问题直接作答",
+              "light": true,
+              "full": true
+            },
+            {
+              "type": "detail_box",
+              "title": "典型失败",
+              "text": "Apple Remote? -> iPod (错误)"
+            },
+            {
+              "type": "markers",
+              "items": [
+                "无推理与检索过程",
+                "HotpotQA EM 仅 28.7%"
+              ]
+            }
+          ]
+        },
+        "b": {
+          "band": "CoT | 仅内部推理",
+          "items": [
+            {
+              "type": "pill",
+              "text": "依赖内部记忆逐步推导",
+              "light": true,
+              "full": true
+            },
+            {
+              "type": "detail_box",
+              "title": "典型失败",
+              "text": "误认控制 Apple TV 致后续全错"
+            },
+            {
+              "type": "markers",
+              "items": [
+                "脱离外部世界反馈",
+                "失败中 56% 源于幻觉"
+              ],
+              "highlights": [
+                "56% 源于幻觉"
+              ]
+            }
+          ]
+        },
+        "c": {
+          "band": "Act-Only | 仅动作交互",
+          "items": [
+            {
+              "type": "pill",
+              "text": "仅调用外部检索与动作",
+              "light": true,
+              "full": true
+            },
+            {
+              "type": "detail_box",
+              "title": "典型失败",
+              "text": "搜到词条却无法综合最终答案"
+            },
+            {
+              "type": "markers",
+              "items": [
+                "缺少 Thought 整合",
+                "HotpotQA EM 25.7%"
+              ],
+              "highlights": [
+                "25.7%"
+              ]
+            }
+          ]
+        },
+        "d": {
+          "band": "ReAct | 推理 + 行动",
+          "items": [
+            {
+              "type": "pill",
+              "text": "Thought 与 Action 交替",
+              "full": true
+            },
+            {
+              "type": "detail_box",
+              "title": "协同成功",
+              "text": "改搜 (software) 锁定正确设备"
+            },
+            {
+              "type": "markers",
+              "items": [
+                "推理指导检索词改写",
+                "支持人工在线 Thought 纠偏"
+              ],
+              "highlights": [
+                "Thought 纠偏"
+              ]
+            }
+          ]
+        }
+      },
+      "summary": {
+        "text": "对照表明：脱离观察的推理易幻觉，脱离推理的动作难综合，二者必须交错协同。",
+        "highlights": [
+          "交错协同"
+        ]
+      },
+      "notes": "这页直观对比了作者设计消融实验时构造的四种提示范式：Standard 把所有推理和动作都去掉；CoT 保留思维链但去掉外部动作与观察；Act-Only 保留与环境的动作交互但去掉 Thought；ReAct 则是完整的 Thought-Action-Observation 交错轨迹。值得注意的是，在 HotpotQA 上，Act-Only 的精确匹配率只有 25.7%，甚至不如直接回答的 28.7%，说明如果模型只知道机械检索而不会用语言整理线索，反而会被检索文本淹没。"
+    },
+    {
+      "layout": "info_big",
+      "title": "2.1 典型轨迹机制解剖",
+      "lead": {
+        "tag": "Figure 1",
+        "text": "密集交替（问答）与稀疏插入（决策）两种调度模式均显著优于单边基线",
+        "highlights": [
+          "密集交替",
+          "稀疏插入"
+        ]
+      },
+      "regions": {
+        "main": {
+          "grid": [0, 16, 0, 12],
+          "items": [
+            {
+              "type": "figure",
+              "file": "figures/fig1_trajectories.png",
+              "role": "big",
+              "caption": ""
+            }
+          ]
+        },
+        "side": {
+          "grid": [16, 8, 0, 12],
+          "band": "三段式读图",
+          "items": [
+            {
+              "type": "label_cards",
+              "items": [
+                {
+                  "label": "怎么读",
+                  "text": "上：HotpotQA；下：ALFWorld"
+                },
+                {
+                  "label": "看到什么",
+                  "text": "ReAct 改搜答对；2 句避循环",
+                  "highlights": [
+                    "改搜答对"
+                  ]
+                },
+                {
+                  "label": "说明什么",
+                  "text": "问答密集思考，决策稀疏触发"
+                }
+              ]
+            },
+            {
+              "type": "detail_box",
+              "title": "调度启示",
+              "text": "由模型自主决定 Thought 频率。"
+            }
+          ]
+        }
+      },
+      "summary": {
+        "text": "核心机制：推理提供异常处理与子目标追踪，行动提供外部事实依据。",
+        "highlights": [
+          "异常处理与子目标追踪"
+        ]
+      },
+      "notes": "我们仔细读一下论文的 Figure 1。上半部分的 HotpotQA 问题问的是：除了 Apple Remote，还有什么设备能控制 Apple Remote 最初设计交互的程序？CoT 直接脑补成 Apple TV，导致后续全错。ReAct 先查 Apple Remote，发现它最初控制的是 Front Row 媒体中心；接着查 Front Row 没找到精确词条，系统返回了相似词列表，此时 Thought 3 主动调整检索策略，改搜 Front Row (software)，最终查到可用键盘功能键控制，答对。下半部分的 ALFWorld 展示了另一种形态：由于动作步数可能长达几十步，模型不需要每步都思考，只在开局规划、找到目标物体后切换子目标时异步插入稀疏 Thought，就能避免 Act-Only 的原地死循环。"
+    },
+    {
+      "layout": "info_table_fig",
+      "title": "3.1 知识密集型任务定量对比",
+      "lead": {
+        "tag": "Table 1",
+        "text": "ReAct 在 FEVER 上超越所有单用基线，与 CoT-SC 结合后在双榜取得最优成绩",
+        "highlights": [
+          "FEVER",
+          "CoT-SC 结合"
+        ]
+      },
+      "regions": {
+        "left": {
+          "band": "PaLM-540B 基准定量对比",
+          "items": [
+            {
+              "type": "table",
+              "columns": [
+                "方法",
+                "HotpotQA (EM)",
+                "FEVER (Acc)",
+                "机制特征"
+              ],
+              "rows": [
+                [
+                  "Standard",
+                  "28.7",
+                  "57.1",
+                  "直接作答"
+                ],
+                [
+                  "CoT",
+                  "29.4",
+                  "56.3",
+                  "纯内部思维链"
+                ],
+                [
+                  "CoT-SC",
+                  "33.4",
+                  "60.4",
+                  "21 次采样投票"
+                ],
+                [
+                  "Act",
+                  "25.7",
+                  "58.9",
+                  "仅调用检索"
+                ],
+                [
+                  "ReAct",
+                  "27.4",
+                  "60.9",
+                  "推理+检索交替"
+                ],
+                [
+                  "CoT-SC→ReAct",
+                  "34.2",
+                  "64.6",
+                  "低置信度回退"
+                ],
+                [
+                  "ReAct→CoT-SC",
+                  "35.1",
+                  "62.0",
+                  "超步数回退"
+                ]
+              ],
+              "highlight_rows": [5, 6]
+            }
+          ]
+        },
+        "right": {
+          "band": "双基准可视化对比（PaLM-540B）",
+          "items": [
+            {
+              "type": "figure",
+              "file": "figures/fig_t1_combined.png",
+              "caption": "ReAct+CoT-SC 在 HotpotQA 达 35.1%、FEVER 达 64.6%"
+            }
+          ]
+        }
+      },
+      "summary": {
+        "text": "策略互补：ReAct 擅长检索真实依据，CoT-SC 擅长结构化推理，二者按置信度回退切换最优。",
+        "highlights": [
+          "按置信度回退切换"
+        ]
+      },
+      "notes": "Table 1 展示了 PaLM-540B 在两个知识密集型数据集上的结果。这里模型只能访问受限的 Wikipedia API（Search 返回前 5 句，Lookup 模拟 Ctrl+F），检索能力远弱于专门的稠密检索器。在此条件下，ReAct 在 FEVER 上达到 60.9%，超过 CoT（56.3%）和 CoT-SC（60.4%），因为事实验证对细微事实差异极其敏感。而在 HotpotQA 上单独使用 ReAct（27.4%）略低于 CoT（29.4%），作者由此提出两种混合回退策略：当 CoT-SC 的 21 次采样多数票低于一半时回退到 ReAct，FEVER 提升至 64.6%；当 ReAct 在 7 步内未得出答案时回退到 CoT-SC，HotpotQA 达到 35.1%。"
+    },
+    {
+      "layout": "info_full",
+      "title": "3.2 采样效率与微调缩放规律",
+      "lead": {
+        "tag": "Fig. 2 & 3",
+        "text": "混合策略仅需 3–5 次采样即追平 21 次 CoT-SC；3,000 条轨迹微调使 62B 反超 540B",
+        "highlights": [
+          "3–5 次采样",
+          "62B 反超 540B"
+        ]
+      },
+      "regions": {
+        "top": {
+          "grid": [0, 24, 0, 8],
+          "items": [
+            {
+              "type": "figure",
+              "file": "figures/fig2_fig3_scaling.png",
+              "caption": "原文 Fig. 2（a-b）CoT-SC 采样数对比与 Fig. 3（c）PaLM-8B/62B/540B 微调缩放对比"
+            }
+          ]
+        },
+        "bottom": {
+          "grid": [0, 24, 8, 4],
+          "items": [
+            {
+              "type": "markers",
+              "items": [
+                "采样效率（Fig. 2）：混合策略仅需 3–5 次采样即追平 21 次纯 CoT-SC",
+                "模型缩放（Fig. 3）：3,000 条轨迹微调后，62B ReAct 超越全部 540B 提示基线"
+              ],
+              "highlights": [
+                "3–5 次采样",
+                "62B ReAct 超越全部 540B"
+              ]
+            }
+          ]
+        }
+      },
+      "summary": {
+        "text": "微调本质差异：微调 CoT 记忆静态事实易退化，微调 ReAct 学习通用检索与推理技能。",
+        "highlights": [
+          "通用检索与推理技能"
+        ]
+      },
+      "notes": "Figure 2 和 Figure 3 揭示了 ReAct 的两个关键工程特性。第一，在推理成本上，ReAct 与 CoT-SC 结合只需要 3 到 5 个样本就能达到 21 个样本纯 CoT-SC 的效果。第二，在模型规模缩放上，8B 和 62B 小模型靠少样本提示很难同时学会推理与调用 API，但作者采用类似 STaR 的自举（Bootstrapping）方法，仅用 PaLM-540B 生成的 3,000 条正确轨迹微调小模型后，情况发生逆转：8B 微调 ReAct 打败了所有 62B 提示方法，62B 微调 ReAct 甚至打败了所有 540B 提示方法。相反，微调 Standard 或 CoT 很快过拟合退化，因为那只是在背诵可能含幻觉的知识，而 ReAct 学到的是如何查资料与推理的通用技能。"
+    },
+    {
+      "layout": "info_compare",
+      "title": "3.3 行为审计与权衡",
+      "lead": {
+        "tag": "Table 2",
+        "text": "人工抽样 200 条轨迹审计：ReAct 将幻觉失败降至 0%，但面临循环与检索瓶颈",
+        "highlights": [
+          "幻觉失败降至 0%"
+        ]
+      },
+      "regions": {
+        "left": {
+          "band": "HotpotQA 成功与失败模式分布（n = 200）",
+          "items": [
+            {
+              "type": "figure",
+              "file": "figures/fig_table2_modes.png",
+              "caption": "原文 Table 2：200 例样本人工标注"
+            }
+          ]
+        },
+        "right": {
+          "band": "核心权衡与失败归因拆解",
+          "items": [
+            {
+              "type": "label_cards",
+              "items": [
+                {
+                  "label": "真阳性",
+                  "text": "成功样本真阳性率 94%（CoT 仅 86%）",
+                  "highlights": [
+                    "94%"
+                  ]
+                },
+                {
+                  "label": "零幻觉",
+                  "text": "CoT 幻觉失败占 56%，ReAct 降至 0%",
+                  "highlights": [
+                    "0%"
+                  ]
+                },
+                {
+                  "label": "循环错",
+                  "text": "推理错占 47%（重复），检索错占 23%",
+                  "highlights": [
+                    "23%"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "detail_box",
+              "title": "改进路径",
+              "text": "结合 Beam Search 与检索重规划可缓解循环与脱轨。"
+            }
+          ]
+        }
+      },
+      "summary": {
+        "text": "权衡机制：结构化交替提升事实接地性，需靠检索增强与解码改进突破瓶颈。"
+      },
+      "notes": "为了搞清楚为什么 ReAct 在 HotpotQA 上总体分数略低于 CoT，作者从 ReAct 和 CoT 中各自随机抽取了 50 条答对和 50 条答错的轨迹（共 200 条）做人工逐条归因。结果非常有启发性：CoT 答对的样本里有 14% 其实是推理或事实有幻觉、只是碰巧蒙对答案（False Positive）；而在答错的样本里，CoT 高达 56% 是因为事实幻觉。相比之下，ReAct 的失败案例中幻觉率为 0%！但 ReAct 引入了两个新问题：一是 47% 的推理错误，主要源于贪心解码容易陷入不断重复上一步 Thought 和 Action 的死循环；二是 23% 的检索失败，当 Wikipedia API 没返回有用信息时，模型很难跳出错误上下文。此外，约 28–29% 的失败其实是答案与标注格式略有差异或标注本身已过时。"
+    },
+    {
+      "layout": "info_hero_left",
+      "title": "4.1 长周期交互决策表现",
+      "lead": {
+        "tag": "Table 3 & 4",
+        "text": "仅凭 1–2 个示例，ReAct 在两项长周期决策基准上大幅超越强化与模仿学习基线",
+        "highlights": [
+          "1–2 个示例",
+          "超越强化与模仿学习"
+        ]
+      },
+      "regions": {
+        "main": {
+          "band": "ALFWorld（134 局）与 WebShop（500 指令）实验结果",
+          "items": [
+            {
+              "type": "figure",
+              "file": "figures/fig_decision_tasks.png",
+              "caption": "原文 Table 3 & Table 4：ReAct 分别以 71% 与 40.0% 刷新少样本决策表现",
+              "weight": 1.6
+            }
+          ]
+        },
+        "side": {
+          "band": "消融实验与跨模型泛化",
+          "items": [
+            {
+              "type": "label_cards",
+              "items": [
+                {
+                  "label": "ALFWorld",
+                  "text": "ReAct 达 71%，超越 Act（45%）与 BUTLER（37%）",
+                  "highlights": [
+                    "71%"
+                  ]
+                },
+                {
+                  "label": "IM 消融",
+                  "text": "仅复述环境跌至 53%，证明高层常识规划不可替代"
+                },
+                {
+                  "label": "WebShop",
+                  "text": "成功率 40.0%（+10%）；GPT-3 在 ALFWorld 达 78.4%"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "summary": {
+        "text": "决策启示：稀疏的内部常识推理比密集的外部状态复述更适应长周期交互任务。",
+        "highlights": [
+          "稀疏的内部常识推理"
+        ]
+      },
+      "notes": "在交互式决策任务上，ReAct 的优势更加悬殊。ALFWorld 是一个需要数十步交互的文本家居环境，共有 6 类任务，134 个未见测试局。仅用 2 个人工标注示例，ReAct 平均最佳成功率达到 71%，比同轨迹去掉 Thought 的 Act（45%）高出 26 个百分点，比在 10 万条专家轨迹上训练的模仿学习基线 BUTLER（37%）高出 34 个百分点。作者还专门做了与 Inner Monologue 风格的消融对比（ReAct-IM），即让模型每步只复述“当前状态和还差什么”而不做高层分解与常识推理，结果掉到了 53%。在包含 118 万真实商品的 WebShop 上，1-shot ReAct 成功率达到 40.0%，同样领先 RL 基线和 Act-Only 约 10 个百分点。附录 Table 5 还验证了换用 GPT-3 后 ReAct 性能进一步提升至 78.4%。"
+    },
+    {
+      "layout": "info_big_left",
+      "title": "4.2 可解释性与人机协同在线纠偏",
+      "lead": {
+        "tag": "Figure 5",
+        "text": "人类无需改动参数，仅在线修改 2 句 Thought 即可扭转长周期交互轨迹",
+        "highlights": [
+          "修改 2 句 Thought"
+        ]
+      },
+      "regions": {
+        "main": {
+          "grid": [8, 16, 0, 12],
+          "items": [
+            {
+              "type": "figure",
+              "file": "figures/fig5_human_loop.png",
+              "role": "big",
+              "caption": ""
+            }
+          ]
+        },
+        "side": {
+          "grid": [0, 8, 0, 12],
+          "band": "三段式读图",
+          "items": [
+            {
+              "type": "label_cards",
+              "items": [
+                {
+                  "label": "怎么读",
+                  "text": "右栏编辑 Act 17 与 23 轨迹"
+                },
+                {
+                  "label": "看到什么",
+                  "text": "删幻觉加提示后转向 dresser 1",
+                  "highlights": [
+                    "转向 dresser 1"
+                  ]
+                },
+                {
+                  "label": "说明什么",
+                  "text": "语言空间提供零参数对齐接口",
+                  "highlights": [
+                    "零参数对齐接口"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "detail_box",
+              "title": "协同价值",
+              "text": "编辑 2 句 Thought 替代数十步动作。"
+            }
+          ]
+        }
+      },
+      "summary": {
+        "text": "控制力跃升：Thought 编辑可直接修正内部信念，大幅降低监督成本。",
+        "highlights": [
+          "修正内部信念"
+        ]
+      },
+      "notes": "Figure 5 展示了 ReAct 极具前景的一个特性：Human-in-the-loop（人机协同）。在传统的强化学习或纯动作模型中，人类很难通过修改几个动作来改变智能体的后续长期策略。但在 ReAct 中，由于推理过程是显式的自然语言，人类可以直接像改文本一样检查并编辑 Thought。在这个把两把钥匙扣放进保险箱的任务里，原始模型在第 17 步凭空幻想“第二把钥匙稍后也在 4 号抽屉”，结果放完第一把后死活回 4 号抽屉找。人类只需删掉那句幻觉，并在第 23 步补一句可能出现位置的提示，模型后续的全部探索动作就会立刻顺理成章地改道去梳妆台，顺利完成任务。"
+    },
+    {
+      "layout": "info_full",
+      "title": "5.1 核心研究结论与量化发现",
+      "lead": {
+        "tag": "研究总结",
+        "text": "ReAct 在四大基准同步验证了“推理+行动”协同范式的有效性",
+        "highlights": [
+          "协同范式"
+        ]
+      },
+      "regions": {
+        "main": {
+          "band": "三项核心量化结论",
+          "items": [
+            {
+              "type": "rows",
+              "items": [
+                {
+                  "num": "1",
+                  "title": "混合检索推理刷新知识任务上限",
+                  "text": "HotpotQA 达 35.1% EM，FEVER 达 64.6% Acc。",
+                  "highlights": [
+                    "35.1% EM",
+                    "64.6% Acc"
+                  ]
+                },
+                {
+                  "num": "2",
+                  "title": "消除事实幻觉并具备高效微调缩放性",
+                  "text": "失败幻觉率降至 0%；微调 62B 反超 540B 基线。",
+                  "highlights": [
+                    "降至 0%"
+                  ]
+                },
+                {
+                  "num": "3",
+                  "title": "少样本交互决策大幅超越大规模 RL/IL",
+                  "text": "ALFWorld 达 71%（+34%），WebShop 达 40.0%。"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "summary": {
+        "text": "总体定位：Thought–Action–Observation 成为通用智能体的标准基础范式。"
+      },
+      "notes": "总结全篇，ReAct 的核心贡献可以凝练为三组硬核数字：第一，在 HotpotQA 和 FEVER 上，将基于外部检索的 ReAct 与基于内部知识的 CoT-SC 结合，分别取得 35.1% 和 64.6% 的最优成绩，同时把采样开销压缩到 3 至 5 次；第二，将失败中的事实幻觉从 56% 彻底清零，并通过 3,000 条轨迹自举微调让 62B 模型反超 540B 提示；第三，在 ALFWorld 和 WebShop 上以 1–2 个示例分别超越训练于上万至十万条数据的强化/模仿学习基线 34% 和 10% 以上。"
+    },
+    {
+      "layout": "info_split",
+      "title": "5.2 论文核心创新与未闭合局限",
+      "lead": {
+        "tag": "辩证审视",
+        "text": "范式简洁且通用性强，但在解码稳定性、检索依赖与上下文容量上仍有边界",
+        "highlights": [
+          "解码稳定性"
+        ]
+      },
+      "regions": {
+        "left": {
+          "band": "核心创新点",
+          "items": [
+            {
+              "type": "label_cards",
+              "items": [
+                {
+                  "label": "动作统一",
+                  "text": "提出 Â = A ∪ L 扩展动作空间，实现交互协同",
+                  "highlights": [
+                    "Â = A ∪ L"
+                  ]
+                },
+                {
+                  "label": "异步调度",
+                  "text": "区分密集交替（问答）与稀疏插入（决策）Thought 模式"
+                },
+                {
+                  "label": "双向回退",
+                  "text": "设计 ReAct ↔ CoT-SC 回退机制，支持在线纠偏"
+                }
+              ]
+            }
+          ]
+        },
+        "right": {
+          "band": "未闭合局限与边界",
+          "items": [
+            {
+              "type": "label_cards",
+              "items": [
+                {
+                  "label": "解码循环",
+                  "text": "贪心解码下易重复生成相同 Thought 与 Action"
+                },
+                {
+                  "label": "检索脆弱",
+                  "text": "23% 问答失败源于检索返回空或无关段落",
+                  "highlights": [
+                    "23%"
+                  ]
+                },
+                {
+                  "label": "监督差距",
+                  "text": "受限于上下文长度，与全监督 SOTA（67.5%）仍有差距"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "summary": {
+        "text": "边界认知：大规模轨迹微调与强化学习结合是突破当前上限的关键方向。",
+        "highlights": [
+          "轨迹微调与强化学习结合"
+        ]
+      },
+      "notes": "辩证来看，这篇论文非常诚实地披露了自身的边界。创新点在于极简的统一动作空间、灵活的稠密/稀疏思想调度以及透明的人机纠偏接口。但原文也明确指出了未解决的局限：首先，贪心解码容易让模型在 Thought-Action 里打转；其次，当外部检索返回空或者噪声时，模型抗干扰能力较弱；再次，受限于上下文窗口，长任务能塞进 Prompt 的示例非常有限，导致与全监督 SOTA（如 HotpotQA 67.5%）以及 WebShop 人类专家（59.6%）仍有较大差距。"
+    },
+    {
+      "layout": "info_split",
+      "title": "5.3 方法论借鉴与我方课题启发",
+      "lead": {
+        "tag": "课题迁移",
+        "text": "可将 ReAct 轨迹思想、置信度回退与自举微调机制迁移至专业领域智能体",
+        "highlights": [
+          "置信度回退",
+          "自举微调"
+        ]
+      },
+      "regions": {
+        "left": {
+          "band": "可迁移技术路径",
+          "items": [
+            {
+              "type": "label_cards",
+              "items": [
+                {
+                  "label": "工具协同",
+                  "text": "用 Thought 记录依据并调用外部仿真/检索 API 校验",
+                  "highlights": [
+                    "外部仿真/检索 API"
+                  ]
+                },
+                {
+                  "label": "回退机制",
+                  "text": "模型置信度不足时自动触发工具检索核验"
+                },
+                {
+                  "label": "轻量微调",
+                  "text": "用强模型校验轨迹低成本微调本地中小模型"
+                }
+              ]
+            }
+          ]
+        },
+        "right": {
+          "band": "组会讨论与延伸思考",
+          "items": [
+            {
+              "type": "section",
+              "head": "值得深入讨论的问题",
+              "items": [
+                "如何用循环检测与记忆摘要消除重复 Thought？",
+                "工具返回空时，如何引导模型切换检索词？",
+                "我方课题哪些环节适合封装为原子接口？"
+              ]
+            },
+            {
+              "type": "detail_box",
+              "title": "落地切入点",
+              "text": "优先封装高频可验证的工具接口，积累校验轨迹。"
+            }
+          ]
+        }
+      },
+      "summary": {
+        "text": "行动建议：从构建领域原子工具接口与少样本 ReAct 原型入手。",
+        "highlights": [
+          "原子工具接口"
+        ]
+      },
+      "notes": "最后一页结合我们自己的课题做一点延伸思考。ReAct 最值得借鉴的有三点：一是把专业工具封装成类似 Search/Lookup 的简洁原子接口，让模型用自然语言显式说明调用理由；二是采用置信度驱动的回退机制，避免盲目调用工具或盲目自信幻觉；三是利用结果可验证的任务自动收集 ReAct 轨迹来微调本地中小模型。组会可以重点讨论一下，在我们的场景里如何避免长周期重复循环，以及哪些专业工具最值得优先接入。"
+    },
+    {
+      "type": "end",
+      "style": "points",
+      "title": "感谢聆听 · 敬请指正",
+      "points": [
+        {
+          "title": "核心痛点",
+          "text": "CoT 易事实幻觉，Act-Only 缺目标规划与工作记忆"
+        },
+        {
+          "title": "ReAct 范式",
+          "text": "Â = A ∪ L 交错生成 Thought 与 Action，兼顾事实与可解释性"
+        },
+        {
+          "title": "课题启发",
+          "text": "以轻量原子工具 + 置信度回退 + 轨迹微调构建领域智能体"
+        }
+      ],
+      "notes": "以上就是关于《ReAct: Synergizing Reasoning and Acting in Language Models》的文献精读汇报，感谢各位老师和同学的聆听，欢迎大家交流讨论！"
+    }
+  ]
+}

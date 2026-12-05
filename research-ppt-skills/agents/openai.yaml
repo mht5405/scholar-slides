@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research PPT Skills"
+  short_description: "科研与学位答辩原生 PPT 编译技能包：支持参考图定制配色、既有母版增量套改、PDF 文献摄取、二维多图拆拼与 --strict 全链路质检"
+  default_prompt: "使用 $research-ppt-skills 帮我制作科研或答辩 PPT（先确认视觉风格与材料）。"
