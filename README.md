@@ -128,7 +128,7 @@ research-ppt-skills/
 
 ![ReAct 文献精读全稿缩略图](docs/images/demo-react-deck.png)
 
-#### 3. 硕士学位论文答辩全稿（《南昌市城市化进程及其对暴雨洪涝风险的影响研究》· 16 页 · 含浙江大学校徽）
+#### 3. 硕士学位论文答辩全稿（《南昌市城市化进程及其对暴雨洪涝风险的影响研究》· 16 页 · 含厦门大学校徽）
 
 ![南昌市城市化与暴雨洪涝风险学位答辩全稿缩略图](docs/images/demo-nanchang-defense.png)
 
